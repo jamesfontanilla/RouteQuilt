@@ -1,0 +1,63 @@
+@import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Fira+Sans:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #0d1d20;
+  --foreground: #e6f1ea;
+  --font-fira-sans: "Fira Sans";
+  --font-fira-code: "Fira Code";
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; background: var(--background); }
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-fira-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+button, a, input, textarea, select { touch-action: manipulation; }
+
+a { color: inherit; text-decoration: none; }
+
+::selection { background: rgba(169, 229, 181, .28); color: #f4fff5; }
+
+@keyframes globe-drift {
+  0%, 100% { transform: translate(-50%, -50%) rotate(-1deg) scale(1); }
+  50% { transform: translate(-50%, -50%) rotate(1deg) scale(1.015); }
+}
+
+.animate-globe-drift { animation: globe-drift 12s ease-in-out infinite; }
+
+@keyframes float-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-float-in { animation: float-in 420ms cubic-bezier(.16,1,.3,1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+@layer base {
+  h1, h2, h3, h4 { font-family: var(--font-fira-code), ui-monospace, monospace; letter-spacing: -0.04em; }
+  h1 { line-height: 1.03; }
+  h2, h3 { line-height: 1.14; }
+}
+
+@layer utilities {
+  .text-balance { text-wrap: balance; }
+  .glass { background: rgba(19, 39, 43, .72); backdrop-filter: blur(18px); }
+  .font-mono { font-variant-numeric: tabular-nums; }
+}

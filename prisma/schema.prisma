@@ -1,0 +1,116 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WorkspaceRole {
+  OWNER
+  EDITOR
+  VIEWER
+}
+
+enum TripStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+model User {
+  id           String            @id @default(cuid())
+  name         String
+  email        String            @unique
+  passwordHash String
+  createdAt    DateTime          @default(now())
+  memberships  WorkspaceMember[]
+  invites      Invite[]          @relation("Invitee")
+}
+
+model Workspace {
+  id          String            @id @default(cuid())
+  name        String
+  slug        String            @unique
+  createdAt   DateTime          @default(now())
+  memberships WorkspaceMember[]
+  trips       Trip[]
+  invites     Invite[]
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  role        WorkspaceRole @default(VIEWER)
+  userId      String
+  workspaceId String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, workspaceId])
+}
+
+model Trip {
+  id              String          @id @default(cuid())
+  title           String
+  subtitle        String?
+  startDate       DateTime
+  endDate         DateTime
+  travelers       Int             @default(1)
+  budgetCents     Int             @default(0)
+  currency        String          @default("USD")
+  notes           String?
+  status          TripStatus      @default(DRAFT)
+  isPublic        Boolean         @default(false)
+  publicToken     String?         @unique
+  workspaceId     String
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  workspace       Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  destinations    Destination[]
+  itineraryItems  ItineraryItem[]
+
+  @@index([workspaceId, updatedAt])
+}
+
+model Destination {
+  id           String   @id @default(cuid())
+  tripId       String
+  name         String
+  country      String
+  latitude     Float
+  longitude    Float
+  arrivalDate  DateTime?
+  departureDate DateTime?
+  sequence     Int      @default(0)
+  trip         Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  itineraryItems ItineraryItem[]
+}
+
+model ItineraryItem {
+  id            String   @id @default(cuid())
+  tripId        String
+  destinationId String?
+  title         String
+  kind          String   @default("activity")
+  startsAt      DateTime
+  endsAt        DateTime?
+  notes         String?
+  trip          Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  destination   Destination? @relation(fields: [destinationId], references: [id], onDelete: SetNull)
+
+  @@index([tripId, startsAt])
+}
+
+model Invite {
+  id          String        @id @default(cuid())
+  email       String
+  role        WorkspaceRole @default(VIEWER)
+  token       String        @unique
+  workspaceId String
+  invitedById String
+  acceptedAt  DateTime?
+  createdAt   DateTime      @default(now())
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy   User          @relation("Invitee", fields: [invitedById], references: [id], onDelete: Cascade)
+}
