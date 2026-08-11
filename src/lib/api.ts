@@ -7,7 +7,7 @@ export async function getCachedJson<T>(key: string, url: string, revalidate = 90
       if (!response.ok) throw new Error(`Upstream request failed: ${response.status}`);
       return response.json() as Promise<T>;
     },
-    ["routequilt", key],
+    ["routequilt", key, url],
     { revalidate },
   );
   return read();

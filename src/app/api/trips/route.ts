@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
+import { serializeTrip } from "@/lib/data";
 import { getDemoTrip } from "@/lib/demo-data";
 import { hasDatabase, prisma } from "@/lib/prisma";
 import { slugify } from "@/lib/utils";
@@ -24,6 +25,6 @@ export async function POST(request: Request) {
   if (!hasDatabase()) return NextResponse.json({ trip: { ...getDemoTrip("trip-alps"), id: `trip-${Date.now()}`, title: input.data.title, startDate: input.data.startDate, endDate: input.data.endDate, dates: `${input.data.startDate} — ${input.data.endDate}`, travelers: input.data.travelers, budget: input.data.budget, currency: input.data.currency, status: "draft" } }, { status: 201 });
   const membership = await prisma.workspaceMember.findFirst({ where: { userId: user.id, workspaceId: input.data.workspaceId }, select: { role: true } });
   if (!membership || membership.role === "VIEWER") return NextResponse.json({ error: "You need editor access to add a trip." }, { status: 403 });
-  const trip = await prisma.trip.create({ data: { title: input.data.title, subtitle: "A new route", startDate: new Date(`${input.data.startDate}T12:00:00`), endDate: new Date(`${input.data.endDate}T12:00:00`), travelers: input.data.travelers, budgetCents: Math.round(input.data.budget * 100), currency: input.data.currency, workspaceId: input.data.workspaceId } });
-  return NextResponse.json({ trip }, { status: 201 });
+  const trip = await prisma.trip.create({ data: { title: input.data.title, subtitle: "A new route", startDate: new Date(`${input.data.startDate}T12:00:00`), endDate: new Date(`${input.data.endDate}T12:00:00`), travelers: input.data.travelers, budgetCents: Math.round(input.data.budget * 100), currency: input.data.currency, workspaceId: input.data.workspaceId }, include: { destinations: true, itineraryItems: true } });
+  return NextResponse.json({ trip: serializeTrip(trip) }, { status: 201 });
 }
